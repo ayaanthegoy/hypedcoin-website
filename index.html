@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HypedCoin Scanner — Catch the hype before the chart does</title>
+  <meta name="description" content="HypedCoin scans X in real time, finds new Solana, Base and Ethereum tokens the moment they're mentioned, and scores the hype and the rug risk. Alerts on Telegram and Discord.">
+  <meta name="theme-color" content="#05060A">
+  <meta property="og:title" content="HypedCoin Scanner — Catch the hype before the chart does">
+  <meta property="og:description" content="Real-time X hype scanner with a 0–100 Safety Score, bot filter, launch countdowns and Telegram/Discord alerts.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    document.documentElement.classList.add('js');
+    setTimeout(function () { if (!document.documentElement.classList.contains('reveal-ready')) document.documentElement.classList.remove('js'); }, 3000);
+  </script>
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js" } }</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="world" aria-hidden="true"></canvas>
+  <div class="world-fallback" aria-hidden="true"><div class="radar"><i></i></div></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"><i></i></div>
+
+  <div class="reticle is-hidden" aria-hidden="true"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><span class="rl"></span></div>
+  <div class="ret-dot is-hidden" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <header class="nav" id="nav">
+    <a href="#top" class="brand" aria-label="HypedCoin home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="bmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C6FF3D"/><stop offset="1" stop-color="#3DF0FF"/></linearGradient>
+          <linearGradient id="bms" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C6FF3D" stop-opacity="0"/><stop offset="1" stop-color="#C6FF3D" stop-opacity=".55"/></linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="22" fill="none" stroke="url(#bmg)" stroke-width="2.5"/>
+        <g class="sweep"><path d="M32 32 L32 10 A22 22 0 0 1 51 21 Z" fill="url(#bms)"/></g>
+        <path d="M24 21v22M40 21v22M24 32h16" stroke="#C6FF3D" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="46" cy="20" r="3" fill="#FF3DCB"/>
+      </svg>
+      <span>HypedCoin</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#demo">Live demo</a>
+      <a href="#how">How it works</a>
+      <a href="#safety">Safety</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a data-app-link href="#" class="btn btn-ghost btn-sm" data-lock-label="APP">Launch app</a>
+      <a href="#pricing" class="btn btn-lime btn-sm" data-lock="buy" data-lock-label="PRO" data-magnetic>Get Pro</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top" data-scene="0" data-side="right">
+      <div class="hud" aria-hidden="true">
+        <span class="hud-c tl"></span><span class="hud-c tr"></span><span class="hud-c bl"></span><span class="hud-c br"></span>
+        <span class="hud-t t1"><i class="live"></i>SCANNING X · REAL TIME</span>
+        <span class="hud-t t2">SOL · BASE · ETH</span>
+        <span class="hud-t t3">RESCAN 15s</span>
+        <span class="hud-t t4">BOT FILTER ON</span>
+      </div>
+      <div class="hero-inner container">
+        <p class="eyebrow" data-reveal><span class="chip-live">LIVE</span> Crypto hype radar for X</p>
+        <h1 class="display" data-scramble>Catch the hype <em>before</em> the chart does.</h1>
+        <p class="lead" data-reveal style="--d:.3s">HypedCoin watches X around the clock, spots new Solana, Base and Ethereum tokens the moment people start talking, and scores both the <b>hype</b> and the <b>rug risk</b> before you even open a chart.</p>
+        <div class="hero-cta" data-reveal style="--d:.45s">
+          <a data-app-link href="#" class="btn btn-lime" data-lock="buy" data-lock-label="GO" data-magnetic>Start free <span class="arrow">→</span></a>
+          <a href="#demo" class="btn btn-ghost" data-magnetic>See it live</a>
+        </div>
+        <ul class="hero-facts" data-reveal-group>
+          <li><b>4</b> scan modes</li>
+          <li><b>5</b> on-chain safety checks</li>
+          <li><b>0–100</b> Safety Score</li>
+          <li><b>2</b> alert channels</li>
+        </ul>
+      </div>
+      <div class="scroll-cue" aria-hidden="true"><span></span>SCROLL</div>
+    </section>
+
+    <!-- TICKER -->
+    <div class="ticker" aria-label="Simulated example signals">
+      <div class="marquee"><div class="marquee-track">
+        <span><b>$ZORBLE</b> SOL <em class="up">HYPE 91</em> <i class="g">SAFE 84</i></span>
+        <span><b>$QUIXEL</b> BASE <em class="up">HYPE 77</em> <i class="w">SAFE 62</i></span>
+        <span><b>$GLIMMR</b> SOL <em class="dn">HYPE 58</em> <i class="r">SAFE 31</i></span>
+        <span><b>$FLONKO</b> SOL <em class="up">CURVE 96%</em> <i class="g">SAFE 88</i></span>
+        <span><b>$VEXIO</b> ETH <em class="up">PRESALE 87%</em> <i class="w">SAFE 70</i></span>
+        <span><b>$NUVOLA</b> BASE <em class="up">LAUNCH T-08:12</em> <i class="g">SAFE 81</i></span>
+        <span class="sim">SIMULATED EXAMPLES</span>
+      </div></div>
+    </div>
+
+    <!-- LIVE DEMO -->
+    <section class="section demo" id="demo" data-scene="1" data-side="center" data-dim="0.28">
+      <div class="container">
+        <div class="section-head center">
+          <p class="kicker" data-reveal>01 / Live terminal</p>
+          <h2 class="h2" data-scramble>Your edge, <em>refreshing</em> every 15 seconds.</h2>
+          <p class="body" data-reveal>New tokens slide in the moment X starts buzzing. Each one gets a hype score, a velocity trend and a Safety Score, all before most people have heard of it.</p>
+        </div>
+        <div class="term glow" id="term" data-view="hype" data-reveal>
+          <div class="term-top">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="term-title">hypedcoin://scanner</span>
+            <span class="sim-tag">SIMULATED FEED · fictional tokens</span>
+          </div>
+          <div class="term-tabs" role="tablist" aria-label="Scan mode">
+            <button role="tab" data-mode="hype" aria-selected="true">🔥 Hype Feed</button>
+            <button role="tab" data-mode="launch" aria-selected="false">🚀 Launches</button>
+            <button role="tab" data-mode="pump" aria-selected="false">💊 Pump.fun</button>
+            <button role="tab" data-mode="sales" aria-selected="false">🏦 Token Sales</button>
+          </div>
+          <div class="term-head" aria-hidden="true"></div>
+          <ul class="term-rows" aria-live="off"></ul>
+          <div class="term-foot">
+            <span><i class="live"></i>posts scanned <b data-stat="posts">0</b></span>
+            <span>bots filtered <b data-stat="bots">0</b></span>
+            <span>tokens tracked <b data-stat="tracked">0</b></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PIPELINE -->
+    <section class="section how" id="how" data-scene="1" data-side="center" data-dim="0.4">
+      <div class="container how-grid">
+        <div class="how-sticky">
+          <p class="kicker" data-reveal>02 / How it works</p>
+          <h2 class="h2" data-scramble>From a tweet to a <em>verdict</em> in seconds.</h2>
+          <p class="body" data-reveal>Five steps run on every scan. You see the result, not the noise.</p>
+          <div class="pipe" aria-hidden="true">
+            <span class="pipe-num">01</span>
+            <div class="pipe-dots"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <ol class="steps">
+          <li class="step glow" data-step="0">
+            <span class="step-n">01 · LISTEN</span>
+            <h3>Scan X for chatter</h3>
+            <p>Hashtags, contract-address searches and the alpha callers you choose, pulled in continuously.</p>
+            <div class="mini tweet"><b>@degen_radar</b> new CA just dropped 👀 <span class="hl">7xKp…9fQa</span> $ZORBLE</div>
+          </li>
+          <li class="step glow" data-step="1">
+            <span class="step-n">02 · EXTRACT</span>
+            <h3>Find the token</h3>
+            <p>Contract addresses and $tickers are pulled out of every post and matched to Solana, Base or Ethereum.</p>
+            <div class="mini code"><span class="dim">match</span> <span class="hl">SOL</span> · 7xKp…9fQa · <span class="hl">$ZORBLE</span></div>
+          </li>
+          <li class="step glow" data-step="2">
+            <span class="step-n">03 · MEASURE</span>
+            <h3>Score the hype</h3>
+            <p>Velocity, follower-weighted reach, sentiment and alpha-caller attention, with bots stripped out first.</p>
+            <div class="mini meter"><span>HYPE</span><span class="bar lime"><i style="width:88%"></i></span><b>88</b></div>
+          </li>
+          <li class="step glow" data-step="3">
+            <span class="step-n">04 · VERIFY</span>
+            <h3>Check for a rug</h3>
+            <p>Liquidity lock, mint authority, holder concentration, project account age and honeypot traps, in plain English.</p>
+            <div class="mini meter"><span>SAFETY</span><span class="bar green"><i style="width:84%"></i></span><b>84</b></div>
+          </li>
+          <li class="step glow" data-step="4">
+            <span class="step-n">05 · ALERT</span>
+            <h3>Ping you first</h3>
+            <p>When something matches your rules, it lands on Telegram or Discord instantly.</p>
+            <div class="mini tweet">🔔 <b>Contract posted</b> · $ZORBLE · Safety 84</div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- MODES -->
+    <section class="section modes" id="modes" data-scene="3" data-side="center" data-dim="0.32">
+      <div class="container">
+        <div class="section-head">
+          <p class="kicker" data-reveal>03 / Four radars</p>
+          <h2 class="h2" data-scramble>Every way a coin can <em>take off</em>, covered.</h2>
+        </div>
+        <div class="mode-grid" data-reveal-group>
+          <article class="mode spot glow">
+            <span class="mode-ico">🔥</span>
+            <h3>Hype Feed</h3>
+            <p>Coins already trading that are suddenly trending on X, ranked by velocity with a High Hype filter.</p>
+            <div class="mode-viz bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </article>
+          <article class="mode spot glow">
+            <span class="mode-ico">🚀</span>
+            <h3>Upcoming Launches</h3>
+            <p>Launch announcements grouped per ticker, with countdowns, links and a safety check the moment the CA drops.</p>
+            <div class="mode-viz count" aria-hidden="true">T-<b>08:12</b></div>
+          </article>
+          <article class="mode spot glow">
+            <span class="mode-ico">💊</span>
+            <h3>Pump.fun</h3>
+            <p>Fresh pump.fun coins, plus the ones about to graduate their bonding curve to PumpSwap.</p>
+            <div class="mode-viz curve" aria-hidden="true"><span class="bar lime"><i></i></span><b>96%</b></div>
+          </article>
+          <article class="mode spot glow">
+            <span class="mode-ico">🏦</span>
+            <h3>Token Sales</h3>
+            <p>Presales, ICOs, IDOs and IEOs, both open now and upcoming, with how much has been raised and when they end.</p>
+            <div class="mode-viz curve" aria-hidden="true"><span class="bar mag"><i style="--w:87%"></i></span><b>87%</b></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTEL -->
+    <section class="section intel" id="intel" data-scene="1" data-side="center" data-dim="0.22">
+      <div class="container">
+        <div class="section-head center">
+          <p class="kicker" data-reveal>04 / Token intel</p>
+          <h2 class="h2" data-scramble>Everything we know about a coin, <em>right now</em>.</h2>
+          <p class="body" data-reveal>Open any token and HypedCoin pulls market data, X chatter, trading signals and price history into one panel. No more ten tabs.</p>
+        </div>
+        <div class="intel-card glow" data-reveal>
+          <div class="intel-top">
+            <span class="intel-chip">$ZORBLE</span>
+            <h3>Everything we know about Zorble — Right now</h3>
+            <span class="sim-tag">SIMULATED EXAMPLE</span>
+          </div>
+          <div class="intel-cols">
+            <div class="intel-col">
+              <h4 class="c-green">Market data</h4>
+              <dl>
+                <div><dt>Price</dt><dd data-live="0.004213:6:$:">$0.004213</dd></div>
+                <div><dt>24h change</dt><dd class="up" data-live="38.6:1:+:%">+38.6%</dd></div>
+                <div><dt>Market cap</dt><dd data-live="4.21:2:$:M">$4.21M</dd></div>
+                <div><dt>Volume (24h)</dt><dd data-live="2.87:2:$:M">$2.87M</dd></div>
+                <div><dt>Liquidity</dt><dd>$312K</dd></div>
+                <div><dt>Buys / sells (24h)</dt><dd>6.4K / 3.1K</dd></div>
+              </dl>
+            </div>
+            <div class="intel-col">
+              <h4 class="c-cyan">Social data</h4>
+              <dl>
+                <div><dt>Mentions</dt><dd data-live="1.8:1::K /60m">1.8K /60m</dd></div>
+                <div><dt>Engagements</dt><dd data-live="94:0::K /60m">94K /60m</dd></div>
+                <div><dt>Creators</dt><dd data-live="612:0:: /60m">612 /60m</dd></div>
+                <div><dt>Sentiment</dt><dd class="up">81% Bullish</dd></div>
+                <div><dt>Social dom.</dt><dd data-live="7.4:1::%">7.4%</dd></div>
+                <div><dt>Top network</dt><dd>X</dd></div>
+              </dl>
+            </div>
+            <div class="intel-col">
+              <h4 class="c-lime">Signals</h4>
+              <dl>
+                <div><dt>Hype Score</dt><dd class="up">91 ↑</dd></div>
+                <div><dt>High Hype</dt><dd class="up">Yes</dd></div>
+                <div><dt>Velocity</dt><dd data-live="14.2:1::/min">14.2/min</dd></div>
+                <div><dt>Bullish / bearish posts</dt><dd>1,204 / 96</dd></div>
+                <div><dt>Bot share</dt><dd>12%</dd></div>
+                <div><dt>Safety Score</dt><dd class="up">84 / 100</dd></div>
+              </dl>
+            </div>
+            <div class="intel-col">
+              <h4 class="c-amber">Time-series</h4>
+              <dl>
+                <div><dt>5 min</dt><dd class="up">+2.1%</dd></div>
+                <div><dt>1 hour</dt><dd class="up">+11.4%</dd></div>
+                <div><dt>6 hours</dt><dd class="up">+27.9%</dd></div>
+                <div><dt>24 hours</dt><dd class="up">+38.6%</dd></div>
+                <div><dt>Hype trend</dt><dd class="up">+64%</dd></div>
+                <div><dt>Pair age</dt><dd>19 h</dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTS -->
+    <section class="section bots" id="bots" data-scene="2" data-side="right">
+      <div class="container split split-left">
+        <div class="split-copy">
+          <p class="kicker" data-reveal>05 / Bot filter</p>
+          <h2 class="h2" data-scramble>Bots can't <em>fake</em> it here.</h2>
+          <p class="body" data-reveal>Shill armies make a coin look hot. HypedCoin flags brand-new accounts, follower-less posters, copy-paste spam and coordinated shilling, then cuts their weight from the score. A token pumped only by bots never makes the High Hype list.</p>
+          <ul class="botlist" data-reveal-group>
+            <li class="bad"><span>@moonboi_88231</span><em>account 3 days old · 12 followers</em><b>BOT</b></li>
+            <li class="bad"><span>@airdrop_king_x</span><em>same text posted by 14 accounts</em><b>SHILL</b></li>
+            <li class="good"><span>@onchain_ana</span><em>4 years · 38k followers</em><b>COUNTED</b></li>
+            <li class="bad"><span>@xx9f2k1l</span><em>auto-generated handle · emoji spam</em><b>BOT</b></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAFETY -->
+    <section class="section safety" id="safety" data-scene="2" data-side="center" data-dim="0.22">
+      <div class="container">
+        <div class="section-head center">
+          <p class="kicker" data-reveal>06 / Safety Score</p>
+          <h2 class="h2" data-scramble>Know the rug risk <em>before</em> you ape.</h2>
+          <p class="body" data-reveal>Flip the checks and watch the score react. It's the same five checks HypedCoin runs on every token, each explained in plain English.</p>
+        </div>
+        <div class="safety-widget glow" id="safety-widget" data-reveal>
+          <div class="sw-controls">
+            <button role="switch" aria-checked="true"><span class="sw-k"></span><span>Liquidity locked or burned<small>30 pts</small></span></button>
+            <button role="switch" aria-checked="true"><span class="sw-k"></span><span>Mint authority renounced<small>25 pts</small></span></button>
+            <button role="switch" aria-checked="false"><span class="sw-k"></span><span>Top 10 wallets hold ≤ 20%<small>25 pts</small></span></button>
+            <button role="switch" aria-checked="false"><span class="sw-k"></span><span>Project X account ≥ 30 days<small>20 pts</small></span></button>
+            <button role="switch" aria-checked="true"><span class="sw-k"></span><span>No honeypot, taxes ≤ 5%<small>20 pts</small></span></button>
+          </div>
+          <div class="sw-gauge">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <circle class="gauge-track" cx="100" cy="100" r="80"/>
+              <circle class="gauge-arc" cx="100" cy="100" r="80"/>
+            </svg>
+            <div class="gauge-read"><b class="gauge-val">0</b><span class="verdict">—</span></div>
+          </div>
+          <ol class="reasons" aria-live="polite"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALERTS -->
+    <section class="section alerts" id="alerts" data-scene="4" data-side="left">
+      <div class="container alerts-grid">
+        <div class="phone-wrap" data-reveal>
+          <div class="app-toggle" role="group" aria-label="Alert app">
+            <button data-app="telegram" aria-pressed="true">Telegram</button>
+            <button data-app="discord" aria-pressed="false">Discord</button>
+          </div>
+          <div class="phone" id="phone" data-app="telegram">
+            <div class="notch" aria-hidden="true"></div>
+            <div class="app-bar"><span class="app-av" aria-hidden="true"></span><span class="app-name">HypedCoin Alerts Bot</span></div>
+            <div class="notifs" aria-live="off"></div>
+          </div>
+        </div>
+        <div class="alerts-copy">
+          <p class="kicker" data-reveal>07 / Alerts · Elite</p>
+          <h2 class="h2" data-scramble>It finds the signal. <em>You</em> get the ping.</h2>
+          <p class="body" data-reveal>Link Telegram with a one-time code or paste a Discord webhook, then choose what you care about:</p>
+          <ul class="rules" data-reveal-group>
+            <li><b>📍 Contract posted</b><span>the CA of a launch you're watching goes live</span></li>
+            <li><b>🚀 Launching soon</b><span>a countdown is about to hit zero</span></li>
+            <li><b>🎓 Graduating</b><span>a pump.fun coin is about to leave the curve</span></li>
+            <li><b>⏳ Sale ending</b><span>a presale or IDO is closing</span></li>
+            <li><b>⚠️ Turned risky</b><span>a token on your watchlist fails a safety check</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="section stats" aria-label="What's inside" data-scene="4" data-side="center" data-dim="0.3">
+      <div class="container stat-grid" data-reveal-group>
+        <div class="stat glow"><b><span data-count="3">0</span></b><span>chains: Solana, Base, Ethereum</span></div>
+        <div class="stat glow"><b><span data-count="4">0</span></b><span>scan modes in one dashboard</span></div>
+        <div class="stat glow"><b><span data-count="5">0</span></b><span>on-chain safety checks per token</span></div>
+        <div class="stat glow"><b><span data-count="15">0</span>s</b><span>between hype recalculations</span></div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="section pricing" id="pricing" data-scene="4" data-side="center" data-dim="0.18">
+      <div class="container">
+        <div class="section-head center">
+          <p class="kicker" data-reveal>08 / Pricing</p>
+          <h2 class="h2 big" data-scramble>Pick your <em>edge</em>.</h2>
+          <div class="billing" data-billing="monthly" data-reveal>
+            <button data-billing="monthly" aria-pressed="true">Monthly</button>
+            <button data-billing="yearly" aria-pressed="false">Yearly <span class="save-pill">save 20%</span></button>
+            <span class="billing-ink" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="plans" data-reveal-group>
+          <article class="plan glow">
+            <h3>Scout</h3>
+            <p class="plan-sub">Catch pump.fun coins early.</p>
+            <div class="price"><span class="cur">$</span><b>0</b><span class="per">/mo</span></div>
+            <p class="note">free forever</p>
+            <ul class="feats">
+              <li>Pump.fun radar: new coins + graduations</li>
+              <li>Bonding curve, market cap &amp; creator info</li>
+              <li>Watchlist</li>
+              <li class="no">Safety Score (locked)</li>
+              <li class="no">Hype Feed, Launches &amp; Token Sales</li>
+              <li class="no">Telegram / Discord alerts</li>
+            </ul>
+            <a data-app-link href="#" class="btn btn-ghost btn-block" data-lock-label="FREE">Start free</a>
+          </article>
+          <article class="plan plan-pro glow">
+            <span class="ribbon">MOST POPULAR</span>
+            <h3>Pro</h3>
+            <p class="plan-sub">Every radar, every score.</p>
+            <div class="price"><span class="cur">$</span><b data-price="pro">29</b><span class="per">/mo</span></div>
+            <p class="note" data-note="pro">billed monthly, cancel anytime</p>
+            <ul class="feats">
+              <li>All 4 radars: Hype, Launches, Pump.fun, Sales</li>
+              <li>0–100 Safety Score with plain-English reasoning</li>
+              <li>"Everything we know" token intel: market, social, signals</li>
+              <li>Bot filter &amp; High Hype signals</li>
+              <li>Launch countdowns &amp; sale timers</li>
+              <li class="no">Telegram / Discord alerts</li>
+            </ul>
+            <a data-buy="pro" href="checkout.html?plan=pro" class="btn btn-lime btn-block" data-lock="buy" data-magnetic>Get Pro <span class="arrow">→</span></a>
+          </article>
+          <article class="plan glow">
+            <h3>Elite</h3>
+            <p class="plan-sub">Never miss the moment.</p>
+            <div class="price"><span class="cur">$</span><b data-price="elite">79</b><span class="per">/mo</span></div>
+            <p class="note" data-note="elite">billed monthly, cancel anytime</p>
+            <ul class="feats">
+              <li>Everything in Pro</li>
+              <li>Telegram alerts</li>
+              <li>Discord alerts</li>
+              <li>5 alert rules: CA posted, launching soon, graduating, sale ending, turned risky</li>
+              <li>Alerts keep running when the dashboard is closed</li>
+            </ul>
+            <a data-buy="elite" href="checkout.html?plan=elite" class="btn btn-ghost btn-block" data-lock="buy">Get Elite</a>
+          </article>
+        </div>
+        <p class="fine center">Prices in USD. Secure checkout by Stripe. Cancel anytime.</p>
+
+        <!-- COMPARISON TABLE -->
+        <div class="compare glow" data-reveal>
+          <table>
+            <caption class="sr-only">What each plan includes</caption>
+            <thead>
+              <tr><th scope="col">Feature</th><th scope="col">Scout <small>Free</small></th><th scope="col" class="hl">Pro</th><th scope="col">Elite</th></tr>
+            </thead>
+            <tbody>
+              <tr class="grp"><th colspan="4" scope="rowgroup">Radars</th></tr>
+              <tr><th scope="row">💊 Pump.fun: new coins &amp; graduations</th><td class="y">✓</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+              <tr><th scope="row">🔥 Hype Feed: coins trending on X</th><td class="n">—</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+              <tr><th scope="row">🚀 Upcoming Launches with countdowns</th><td class="n">—</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+              <tr><th scope="row">🏦 Token Sales: presales, ICOs, IDOs</th><td class="n">—</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+              <tr class="grp"><th colspan="4" scope="rowgroup">Safety &amp; intel</th></tr>
+              <tr><th scope="row">0–100 Safety Score</th><td class="n">🔒</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+              <tr><th scope="row">Plain-English rug-risk reasoning</th><td class="n">—</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+              <tr><th scope="row">"Everything we know" token panel</th><td class="n">—</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+              <tr><th scope="row">Bot filter &amp; High Hype signals</th><td class="n">—</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+              <tr><th scope="row">Bonding curve, market cap, creator info</th><td class="y">✓</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+              <tr><th scope="row">Watchlist ★</th><td class="y">✓</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+              <tr class="grp"><th colspan="4" scope="rowgroup">Alerts</th></tr>
+              <tr><th scope="row">Telegram alerts</th><td class="n">—</td><td class="n hl">—</td><td class="y">✓</td></tr>
+              <tr><th scope="row">Discord alerts</th><td class="n">—</td><td class="n hl">—</td><td class="y">✓</td></tr>
+              <tr><th scope="row">CA posted · launching soon · graduating · sale ending · turned risky</th><td class="n">—</td><td class="n hl">—</td><td class="y">✓</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><th scope="row"></th>
+                <td><a data-app-link href="#" class="btn btn-ghost btn-sm" data-lock-label="FREE">Start free</a></td>
+                <td class="hl"><a data-buy="pro" href="checkout.html?plan=pro" class="btn btn-lime btn-sm" data-lock="buy">Get Pro</a></td>
+                <td><a data-buy="elite" href="checkout.html?plan=elite" class="btn btn-ghost btn-sm" data-lock="buy">Get Elite</a></td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section faq" id="faq" data-scene="4" data-side="center" data-dim="0.12">
+      <div class="container narrow">
+        <div class="section-head">
+          <p class="kicker" data-reveal>09 / FAQ</p>
+          <h2 class="h2" data-scramble>Questions, answered.</h2>
+        </div>
+        <div class="faq-list" data-reveal-group>
+          <details><summary>How does HypedCoin find tokens so early?</summary><p>It continuously searches X for contract addresses, $tickers, launch announcements and the accounts you choose to track. New tokens are picked up from the first posts that mention them, then scored on every scan.</p></details>
+          <details><summary>Is this financial advice?</summary><p>No. HypedCoin is an information tool. Its scores are automated heuristics, and a high Safety Score cannot rule out every scam. Always do your own research and never invest more than you can afford to lose.</p></details>
+          <details><summary>Which chains are supported?</summary><p>Solana, Base and Ethereum. Pump.fun coverage is Solana-only.</p></details>
+          <details><summary>What does the Safety Score check?</summary><p>Liquidity lock or burn, mint authority, top-10 holder concentration, the age of the project's X account, and contract traps like honeypots or high taxes. Anything that can't be verified is shown as unverified and never scored as safe.</p></details>
+          <details><summary>How do alerts work?</summary><p>Alerts are part of Elite. Link Telegram with a one-time code from the dashboard, or paste a Discord channel webhook, star the coins you care about, and turn on the alert rules you want. They keep running while the dashboard is closed.</p></details>
+          <details><summary>What do I get on the free plan?</summary><p>The Pump.fun radar: new pump.fun coins and the ones about to graduate, with bonding curve, market cap and creator details. Safety Scores, the other three radars and alerts unlock with Pro or Elite.</p></details>
+          <details><summary>Can I cancel anytime?</summary><p>Yes. Plans renew monthly or yearly and you can cancel from your account at any time. You keep access until the end of the period you've paid for.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" data-scene="0" data-side="center" data-dim="0.18">
+    <div class="container">
+      <div class="final glow">
+        <h2 class="h2" data-scramble>The next runner is being <em>tweeted</em> right now.</h2>
+        <p class="body">Be the one who sees it first.</p>
+        <div class="hero-cta center">
+          <a href="checkout.html?plan=pro" class="btn btn-lime" data-lock="buy" data-magnetic>Get Pro <span class="arrow">→</span></a>
+          <a data-app-link href="#" class="btn btn-ghost">Start free</a>
+        </div>
+      </div>
+      <div class="footer-row">
+        <a href="#top" class="brand"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="url(#bmg)" stroke-width="2.5"/><path d="M24 21v22M40 21v22M24 32h16" stroke="#C6FF3D" stroke-width="4" stroke-linecap="round"/><circle cx="46" cy="20" r="3" fill="#FF3DCB"/></svg><span>HypedCoin</span></a>
+        <ul class="footer-links">
+          <li><a href="#demo">Live demo</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a data-social="x" href="#">X</a></li>
+          <li><a data-social="telegram" href="#">Telegram</a></li>
+          <li><a data-social="discord" href="#">Discord</a></li>
+          <li><a data-contact href="#">Contact</a></li>
+        </ul>
+      </div>
+      <p class="fine">HypedCoin provides automated heuristics, not financial advice. A green score cannot rule out every scam. Crypto assets are highly volatile and you can lose all of your money. The terminal, ticker and alerts shown on this page use simulated, fictional tokens.</p>
+      <p class="fine">© <span id="year">2026</span> HypedCoin. All rights reserved.</p>
+    </div>
+    <div class="mega" aria-hidden="true">HYPEDCOIN</div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
